@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STUDENT ACTIVITY TRACKER</title>
+
+<style>
+:root{
+--primary:#2563eb;
+--primary-dark:#1e40af;
+--success:#10b981;
+--warning:#f59e0b;
+--danger:#ef4444;
+--bg:#f1f5f9;
+--card:#ffffff;
+--text:#1e293b;
+--light:#64748b;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+font-family:Segoe UI;
+background:var(--bg);
+color:var(--text);
+}
+
+/* Header */
+header{
+background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+color:white;
+padding:40px 20px;
+text-align:center;
+box-shadow:0 10px 20px rgba(0,0,0,0.2);
+}
+
+header h1{
+font-size:28px;
+letter-spacing:2px;
+}
+
+/* Container */
+.container{
+max-width:1000px;
+margin:40px auto;
+padding:20px;
+}
+
+/* Tabs */
+.nav-tabs{
+display:flex;
+gap:10px;
+margin-bottom:20px;
+}
+
+.nav-tab{
+padding:10px 20px;
+border-radius:8px;
+border:2px solid #ddd;
+background:white;
+cursor:pointer;
+font-weight:600;
+transition:0.3s;
+}
+
+.nav-tab.active{
+background:var(--primary);
+color:white;
+border-color:var(--primary);
+}
+
+/* Cards */
+.card{
+background:var(--card);
+padding:25px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+margin-bottom:20px;
+}
+
+/* Modern Progress Section */
+.progress-box{
+background:linear-gradient(135deg,#6366f1,#8b5cf6);
+color:white;
+padding:30px;
+border-radius:20px;
+box-shadow:0 15px 35px rgba(0,0,0,0.2);
+}
+
+.stats-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:20px;
+margin-bottom:20px;
+}
+
+.stat{
+background:rgba(255,255,255,0.15);
+padding:15px;
+border-radius:12px;
+text-align:center;
+}
+
+.stat span{
+font-size:28px;
+font-weight:bold;
+display:block;
+}
+
+.progress-container{
+background:rgba(255,255,255,0.2);
+border-radius:50px;
+overflow:hidden;
+height:25px;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#10b981,#34d399);
+text-align:center;
+font-size:13px;
+font-weight:bold;
+line-height:25px;
+transition:0.5s ease;
+}
+
+/* Activity Card */
+.activity-card{
+border-left:6px solid var(--primary);
+}
+
+.activity-card.completed{
+border-left-color:var(--success);
+background:#ecfdf5;
+}
+
+.activity-card.pending{
+border-left-color:var(--warning);
+background:#fffbeb;
+}
+
+/* Toggle Button */
+.status-toggle{
+padding:8px 18px;
+border:none;
+border-radius:50px;
+font-weight:600;
+cursor:pointer;
+transition:0.3s;
+color:white;
+margin-right:8px;
+}
+
+.completed-btn{
+background:linear-gradient(135deg,#10b981,#059669);
+box-shadow:0 5px 15px rgba(16,185,129,0.4);
+}
+
+.pending-btn{
+background:linear-gradient(135deg,#f59e0b,#d97706);
+box-shadow:0 5px 15px rgba(245,158,11,0.4);
+}
+
+.status-toggle:hover{
+transform:scale(1.05);
+}
+
+/* Delete */
+.btn-danger{
+background:var(--danger);
+color:white;
+padding:8px 14px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* Form */
+input,textarea,select{
+width:100%;
+padding:10px;
+margin-bottom:10px;
+border-radius:8px;
+border:2px solid #ddd;
+}
+
+button{
+cursor:pointer;
+}
+
+/* Hidden */
+.hidden{display:none;}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎓 STUDENT ACTIVITY TRACKER</h1>
+<p>Track your learning journey</p>
+</header>
+
+<div class="container">
+
+<div class="nav-tabs">
+<button class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+<button class="nav-tab" data-tab="activities" onclick="switchTab('activities')">Activities</button>
+<button class="nav-tab" data-tab="add" onclick="switchTab('add')">Add Activity</button>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+<div class="progress-box">
+<h2 style="margin-bottom:20px;">Your Progress</h2>
+
+<div class="stats-grid">
+<div class="stat"><span id="totalActivities">0</span>Total</div>
+<div class="stat"><span id="completedCount">0</span>Completed</div>
+<div class="stat"><span id="pendingCount">0</span>Pending</div>
+<div class="stat"><span id="completionRate">0%</span>Rate</div>
+</div>
+
+<div class="progress-container">
+<div class="progress-bar" id="mainProgressBar">0%</div>
+</div>
+
+</div>
+</div>
+
+<!-- Activities -->
+<div id="activities" class="hidden">
+<div class="card">
+<h2>All Activities</h2>
+<div id="activitiesList"></div>
+</div>
+</div>
+
+<!-- Add -->
+<div id="add" class="hidden">
+<div class="card">
+<h2>Add Activity</h2>
+<form onsubmit="addNewActivity(event)">
+<input type="text" id="activityName" placeholder="Activity Name" required>
+<textarea id="activityDescription" placeholder="Description"></textarea>
+<select id="activityCategory">
+<option>Learning</option>
+<option>Assignment</option>
+<option>Project</option>
+</select>
+<button style="background:var(--primary);color:white;padding:10px;border:none;border-radius:8px;">
+Add Activity
+</button>
+</form>
+</div>
+</div>
+
+</div>
+
+<script>
+
+let activities=[];
+
+function switchTab(tab){
+document.querySelectorAll("#dashboard,#activities,#add")
+.forEach(t=>t.classList.add("hidden"));
+document.getElementById(tab).classList.remove("hidden");
+
+document.querySelectorAll(".nav-tab")
+.forEach(b=>b.classList.remove("active"));
+document.querySelector(`[data-tab="${tab}"]`).classList.add("active");
+
+if(tab==="activities")renderActivities();
+if(tab==="dashboard")updateDashboard();
+}
+
+function addNewActivity(e){
+e.preventDefault();
+
+const name=document.getElementById("activityName").value;
+const desc=document.getElementById("activityDescription").value;
+
+activities.push({
+id:Date.now(),
+name,desc,
+completed:false
+});
+
+e.target.reset();
+renderActivities();
+updateDashboard();
+switchTab("activities");
+}
+
+function renderActivities(){
+const list=document.getElementById("activitiesList");
+list.innerHTML="";
+
+if(activities.length===0){
+list.innerHTML="<p>No activities yet</p>";
+return;
+}
+
+activities.forEach(a=>{
+const div=document.createElement("div");
+div.className="card activity-card "+(a.completed?"completed":"pending");
+
+div.innerHTML=`
+<h3>${a.name}</h3>
+<p>${a.desc||""}</p>
+<button class="status-toggle ${a.completed?"completed-btn":"pending-btn"}"
+onclick="toggleActivity(${a.id})">
+${a.completed?"✅ Completed":"⏳ Pending"}
+</button>
+<button class="btn-danger" onclick="deleteActivity(${a.id})">Delete</button>
+`;
+
+list.appendChild(div);
+});
+}
+
+function toggleActivity(id){
+activities=activities.map(a=>
+a.id===id?{...a,completed:!a.completed}:a);
+renderActivities();
+updateDashboard();
+}
+
+function deleteActivity(id){
+activities=activities.filter(a=>a.id!==id);
+renderActivities();
+updateDashboard();
+}
+
+function updateDashboard(){
+const total=activities.length;
+const completed=activities.filter(a=>a.completed).length;
+const pending=total-completed;
+const rate=total?Math.round(completed/total*100):0;
+
+document.getElementById("totalActivities").innerText=total;
+document.getElementById("completedCount").innerText=completed;
+document.getElementById("pendingCount").innerText=pending;
+document.getElementById("completionRate").innerText=rate+"%";
+
+const bar=document.getElementById("mainProgressBar");
+bar.style.width=rate+"%";
+bar.innerText=rate+"%";
+}
+
+</script>
+
+</body>
+</html>
